@@ -1,122 +1,143 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from controladores.aeropuerto_modelo_controlador import CtrlAeropuertoModelo
-from controladores.modelo_avion_controlador import CtrlModeloAvion
+from controladores.aeropuerto_modelo_controlador import AeropuertoModeloEntidad
+
 
 class AeropuertoModeloGUI:
-    def __init__(self):
-        self.ctrl = CtrlAeropuertoModelo()
-        self.ctrl_modelo = CtrlModeloAvion()
+    def __init__(self, parent):
 
-        self.root = tk.Tk()
-        self.root.title("Aeropuertos Operables por Modelo - CU03")
-        self.root.geometry("750x500")
-        self.root.resizable(False, False)
+        # ---- CREAR VENTANA INDEPENDIENTE ----
+        self.win = tk.Toplevel(parent)
+        self.win.title("Gestión Aeropuerto ↔ Modelo")
+        self.win.geometry("750x500")
+        self.win.resizable(False, False)
+
+        # Controlador
+        self.controlador = AeropuertoModeloEntidad()
+
+        # Frame principal
+        self.frame = tk.Frame(self.win)
+        self.frame.pack(padx=10, pady=10, fill="both", expand=True)
 
         self.create_widgets()
-        self.load_modelos()
 
+    # ============================================================
     def create_widgets(self):
-        # ---------------------------- MODELO ----------------------------
-        frame_modelo = tk.Frame(self.root, padx=10, pady=10)
-        frame_modelo.pack(fill="x")
 
-        tk.Label(frame_modelo, text="Modelo:").grid(row=0, column=0, sticky="w")
+        # ---------------- CAMPOS ----------------
+        tk.Label(self.frame, text="Código Aeropuerto:").grid(row=0, column=0, sticky="w")
+        self.codigo_entry = tk.Entry(self.frame, width=20)
+        self.codigo_entry.grid(row=0, column=1, padx=5, pady=5)
 
-        self.combo_modelos = ttk.Combobox(frame_modelo, state="readonly", width=40)
-        self.combo_modelos.grid(row=0, column=1, padx=5)
-        self.combo_modelos.bind("<<ComboboxSelected>>", self.load_data)
+        tk.Label(self.frame, text="ID Modelo:").grid(row=1, column=0, sticky="w")
+        self.modelo_entry = tk.Entry(self.frame, width=20)
+        self.modelo_entry.grid(row=1, column=1, padx=5, pady=5)
 
-        # ---------------------------- FORM ----------------------------
-        frame_form = tk.Frame(self.root, padx=10, pady=10)
-        frame_form.pack(fill="x")
+        # ---------------- BOTONES ----------------
+        btn_frame = tk.Frame(self.frame)
+        btn_frame.grid(row=2, column=0, columnspan=2, pady=10)
 
-        tk.Label(frame_form, text="Código Aeropuerto:").grid(row=0, column=0, sticky="w")
-        self.codigo_aer = tk.Entry(frame_form)
-        self.codigo_aer.grid(row=0, column=1, padx=5)
+        tk.Button(btn_frame, text="Insertar", width=13, command=self.insertar).grid(row=0, column=0, padx=5)
+        tk.Button(btn_frame, text="Eliminar", width=13, command=self.eliminar).grid(row=0, column=1, padx=5)
+        tk.Button(btn_frame, text="Obtener", width=13, command=self.obtener).grid(row=0, column=2, padx=5)
+        tk.Button(btn_frame, text="Listar Todo", width=13, command=self.listar_todo).grid(row=0, column=3, padx=5)
+        tk.Button(btn_frame, text="Listar por Modelo", width=15, command=self.listar_por_modelo).grid(row=0, column=4, padx=5)
 
-        # ---------------------------- BUTTONS ----------------------------
-        frame_buttons = tk.Frame(self.root, pady=10)
-        frame_buttons.pack(fill="x")
+        # ---------------- TABLA ----------------
+        columnas = ("aeropuerto", "modelo")
+        self.tree = ttk.Treeview(self.frame, columns=columnas, show="headings", height=10)
+        self.tree.grid(row=3, column=0, columnspan=2, sticky="nsew")
 
-        tk.Button(frame_buttons, text="Agregar", width=12, command=self.agregar).grid(row=0, column=0, padx=10)
-        tk.Button(frame_buttons, text="Eliminar", width=12, command=self.eliminar).grid(row=0, column=1, padx=10)
-        tk.Button(frame_buttons, text="Limpiar", width=12, command=self.limpiar).grid(row=0, column=2, padx=10)
+        self.tree.heading("aeropuerto", text="Código Aeropuerto")
+        self.tree.heading("modelo", text="ID Modelo")
 
-        # ---------------------------- TABLE ----------------------------
-        frame_table = tk.Frame(self.root)
-        frame_table.pack(fill="both", expand=True)
+        self.tree.column("aeropuerto", width=150, anchor="center")
+        self.tree.column("modelo", width=100, anchor="center")
 
-        columns = ("codigo", "nombre", "ciudad", "pais")
-        self.table = ttk.Treeview(frame_table, columns=columns, show="headings", height=12)
+        # Scrollbar
+        scrollbar = ttk.Scrollbar(self.frame, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscroll=scrollbar.set)
+        scrollbar.grid(row=3, column=2, sticky="ns")
 
-        for col in columns:
-            self.table.heading(col, text=col.capitalize())
-            self.table.column(col, width=150)
+        # Configurar expansión
+        self.frame.rowconfigure(3, weight=1)
+        self.frame.columnconfigure(1, weight=1)
 
-        self.table.pack(fill="both", expand=True)
-        self.table.bind("<<TreeviewSelect>>", self.cargar_desde_tabla)
+    # ============================================================
+    # CRUD
+    # ============================================================
+    def insertar(self):
+        a = self.codigo_entry.get().strip()
+        m = self.modelo_entry.get().strip()
 
-    def load_modelos(self):
-        modelos = self.ctrl_modelo.listar()
-        data = [f"{m[0]} - {m[1]}" for m in modelos]
-        self.combo_modelos["values"] = data
-
-    def get_selected_model_id(self):
-        sel = self.combo_modelos.get()
-        if not sel:
-            return None
-        return sel.split(" - ")[0]  # ID del modelo
-
-    def load_data(self, event=None):
-        for row in self.table.get_children():
-            self.table.delete(row)
-
-        id_modelo = self.get_selected_model_id()
-        if not id_modelo:
+        if not a or not m:
+            messagebox.showwarning("Advertencia", "Debe llenar ambos campos.")
             return
 
-        aeropuertos = self.ctrl.listar(id_modelo)
-        for a in aeropuertos:
-            self.table.insert("", tk.END, values=a)
-
-    def agregar(self):
-        id_modelo = self.get_selected_model_id()
-        codigo = self.codigo_aer.get().strip()
-
-        if not id_modelo or not codigo:
-            messagebox.showwarning("Advertencia", "Seleccione un modelo y escriba el aeropuerto.")
-            return
-
-        msg = self.ctrl.agregar(codigo, id_modelo)
-        messagebox.showinfo("Resultado", msg)
-        self.load_data()
+        try:
+            msg = self.controlador.insertar(a, m)
+            messagebox.showinfo("Éxito", msg)
+            self.listar_todo()
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
     def eliminar(self):
-        id_modelo = self.get_selected_model_id()
-        codigo = self.codigo_aer.get().strip()
+        a = self.codigo_entry.get().strip()
+        m = self.modelo_entry.get().strip()
 
-        if not codigo:
-            messagebox.showwarning("Advertencia", "Seleccione un aeropuerto de la tabla.")
+        if not a or not m:
+            messagebox.showwarning("Advertencia", "Ingrese ambos valores.")
             return
 
-        msg = self.ctrl.eliminar(codigo, id_modelo)
-        messagebox.showinfo("Resultado", msg)
-        self.load_data()
-        self.limpiar()
+        try:
+            msg = self.controlador.eliminar(a, m)
+            messagebox.showinfo("Éxito", msg)
+            self.listar_todo()
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
-    def cargar_desde_tabla(self, event):
-        selected = self.table.selection()
-        if not selected:
+    def obtener(self):
+        a = self.codigo_entry.get().strip()
+        m = self.modelo_entry.get().strip()
+
+        if not a or not m:
+            messagebox.showwarning("Advertencia", "Ingrese ambos valores.")
             return
 
-        values = self.table.item(selected[0], "values")
+        fila = self.controlador.obtener(a, m)
 
-        self.codigo_aer.delete(0, tk.END)
-        self.codigo_aer.insert(0, values[0])
+        for item in self.tree.get_children():
+            self.tree.delete(item)
 
-    def limpiar(self):
-        self.codigo_aer.delete(0, tk.END)
+        if fila:
+            self.tree.insert("", tk.END, values=fila)
+        else:
+            messagebox.showinfo("Sin resultados", "No existe esa relación.")
 
-    def run(self):
-        self.root.mainloop()
+    def listar_todo(self):
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        datos = self.controlador.listar_todo()
+
+        for fila in datos:
+            self.tree.insert("", tk.END, values=fila)
+
+    def listar_por_modelo(self):
+        m = self.modelo_entry.get().strip()
+
+        if not m:
+            messagebox.showwarning("Advertencia", "Ingrese un ID de modelo.")
+            return
+
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+
+        datos = self.controlador.listar_por_modelo(m)
+
+        if not datos:
+            messagebox.showinfo("Sin resultados", "No hay aeropuertos asociados a este modelo.")
+            return
+
+        for f in datos:
+            self.tree.insert("", tk.END, values=(f[0], m))

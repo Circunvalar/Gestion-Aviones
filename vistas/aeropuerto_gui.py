@@ -3,12 +3,14 @@ from tkinter import ttk, messagebox
 from controladores.aeropuerto_controlador import CtrlAeropuerto
 
 class AeropuertoGUI:
-    def __init__(self):
-        self.ctrl = CtrlAeropuerto()
-        self.root = tk.Tk()
-        self.root.title("Gestión de Aeropuertos - CU01")
-        self.root.geometry("700x450")
+    def __init__(self, root):
+        self.root = tk.Toplevel(root)
+        self.root.title("Gestión de Aeropuertos")
+        self.root.geometry("800x500")
         self.root.resizable(False, False)
+
+        # Controlador
+        self.ctrl = CtrlAeropuerto()
 
         self.create_widgets()
         self.load_data()

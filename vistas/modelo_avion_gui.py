@@ -3,9 +3,10 @@ from tkinter import ttk, messagebox
 from controladores.modelo_avion_controlador import CtrlModeloAvion
 
 class ModeloAvionGUI:
-    def __init__(self):
+    def __init__(self, root):
         self.ctrl = CtrlModeloAvion()
-        self.root = tk.Tk()
+
+        self.root = tk.Toplevel(root)
         self.root.title("Gestión de Modelos de Avión - CU02")
         self.root.geometry("650x420")
         self.root.resizable(False, False)
@@ -31,6 +32,7 @@ class ModeloAvionGUI:
 
         self.id_modelo.configure(state="readonly")
 
+        # Botones
         frame_buttons = tk.Frame(self.root, pady=10)
         frame_buttons.pack(fill="x")
 
@@ -39,6 +41,7 @@ class ModeloAvionGUI:
         tk.Button(frame_buttons, text="Eliminar", width=12, command=self.eliminar).grid(row=0, column=2, padx=10)
         tk.Button(frame_buttons, text="Limpiar", width=12, command=self.limpiar).grid(row=0, column=3, padx=10)
 
+        # Tabla
         frame_table = tk.Frame(self.root)
         frame_table.pack(fill="both", expand=True)
 

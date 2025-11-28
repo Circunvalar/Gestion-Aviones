@@ -3,12 +3,16 @@ from tkinter import ttk, messagebox
 from controladores.programa_vuelo_controlador import CtrlProgramaVuelo
 from controladores.aeropuerto_controlador import CtrlAeropuerto
 
+
 class ProgramaVueloGUI:
-    def __init__(self):
+    def __init__(self, parent=None):
+        self.parent = parent
+
         self.ctrl = CtrlProgramaVuelo()
         self.ctrl_a = CtrlAeropuerto()
 
-        self.root = tk.Toplevel()
+        # Ventana independiente
+        self.root = tk.Toplevel(self.parent)
         self.root.title("Programas de Vuelo - CU04")
         self.root.geometry("900x520")
         self.root.resizable(False, False)
@@ -21,7 +25,8 @@ class ProgramaVueloGUI:
         frame = tk.Frame(self.root, padx=10, pady=10)
         frame.pack(fill="x")
 
-        labels = ["Número de vuelo", "Línea aérea", "Días (ej: Lun,Jue)", "Aeropuerto Origen", "Aeropuerto Destino"]
+        labels = ["Número de vuelo", "Línea aérea", "Días (ej: Lun,Jue)", 
+                  "Aeropuerto Origen", "Aeropuerto Destino"]
         for i, t in enumerate(labels):
             tk.Label(frame, text=t + ":").grid(row=i, column=0, sticky="w")
 
@@ -65,14 +70,12 @@ class ProgramaVueloGUI:
         self.table.bind("<<TreeviewSelect>>", self.cargar_desde_tabla)
 
     def load_aeropuertos(self):
-        # obtener aeropuertos como "codigo - ciudad"
-        aer = self.ctrl_a.listar()   # devuelve filas (codigo,nombre,ciudad,pais)
+        aer = self.ctrl_a.listar()
         valores = [f"{a[0]} - {a[2]}" for a in aer]
         self.origen["values"] = valores
         self.destino["values"] = valores
 
     def parse_codigo(self, valor_combo):
-        # valor_combo es "CODIGO - CIUDAD", devolvemos CODIGO (ante " - ")
         if not valor_combo:
             return ""
         return valor_combo.split(" - ")[0].strip()
@@ -80,12 +83,11 @@ class ProgramaVueloGUI:
     def load_data(self):
         for r in self.table.get_children():
             self.table.delete(r)
+
         for p in self.ctrl.listar():
-            # convertimos origen/destino a "codigo - ciudad" para mostrar
             origen_code = p[3]
             destino_code = p[4]
 
-            # buscar ciudad por codigo
             ciudad_origen = self._ciudad_por_codigo(origen_code)
             ciudad_destino = self._ciudad_por_codigo(destino_code)
 
@@ -97,7 +99,6 @@ class ProgramaVueloGUI:
     def _ciudad_por_codigo(self, codigo):
         a = self.ctrl_a.obtener(codigo)
         if a:
-            # a es (codigo, nombre, ciudad, pais)
             return a[2]
         return None
 
@@ -105,11 +106,8 @@ class ProgramaVueloGUI:
         num = self.num_vuelo.get().strip()
         linea = self.linea.get().strip()
         dias = self.dias.get().strip()
-        origen_val = self.origen.get().strip()
-        destino_val = self.destino.get().strip()
-
-        origen_code = self.parse_codigo(origen_val)
-        destino_code = self.parse_codigo(destino_val)
+        origen_code = self.parse_codigo(self.origen.get().strip())
+        destino_code = self.parse_codigo(self.destino.get().strip())
 
         if not all([num, linea, dias, origen_code, destino_code]):
             messagebox.showwarning("Advertencia", "Todos los campos son obligatorios.")
@@ -164,7 +162,6 @@ class ProgramaVueloGUI:
         self.dias.delete(0, tk.END)
         self.dias.insert(0, v[2])
 
-        # v[3] y v[4] están en formato "COD - CIUDAD"; seteamos los combos con ese texto
         self.origen.set(v[3])
         self.destino.set(v[4])
 
@@ -176,4 +173,5 @@ class ProgramaVueloGUI:
         self.destino.set("")
 
     def run(self):
+        self.root.grab_set()
         self.root.mainloop()
