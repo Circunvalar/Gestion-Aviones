@@ -1,4 +1,34 @@
-from views.ui_aeropuerto_gui import UIAeropuertoGUI
-print("MAIN INICIADO")
+import tkinter as tk
+from vistas.aeropuerto_gui import AeropuertoGUI
+from vistas.modelo_avion_gui import ModeloAvionGUI
+
+class MainGUI:
+    def __init__(self):
+        self.root = tk.Tk()
+        self.root.title("Sistema de Gestión de Vuelos")
+        self.root.geometry("400x300")
+        self.root.resizable(False, False)
+
+        tk.Label(self.root, text="Módulos del Sistema",
+                 font=("Arial", 16, "bold")).pack(pady=20)
+
+        frame = tk.Frame(self.root)
+        frame.pack(pady=10)
+
+        tk.Button(frame, text="CU01 – Aeropuertos",
+                  width=25, command=self.open_aeropuertos).pack(pady=10)
+
+        tk.Button(frame, text="CU02 – Modelos de Avión",
+                  width=25, command=self.open_modelos).pack(pady=10)
+
+    def open_aeropuertos(self):
+        AeropuertoGUI().run()
+
+    def open_modelos(self):
+        ModeloAvionGUI().run()
+
+    def run(self):
+        self.root.mainloop()
+
 if __name__ == "__main__":
-    UIAeropuertoGUI().run()
+    MainGUI().run()

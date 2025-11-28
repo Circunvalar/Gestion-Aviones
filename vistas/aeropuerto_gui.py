@@ -1,8 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from controllers.ctrl_aeropuerto import CtrlAeropuerto
+from controladores.aeropuerto_controlador import CtrlAeropuerto
 
-class UIAeropuertoGUI:
+class AeropuertoGUI:
     def __init__(self):
         self.ctrl = CtrlAeropuerto()
         self.root = tk.Tk()

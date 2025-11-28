@@ -1,55 +1,53 @@
 from db import Database
 
-class Aeropuerto:
+class ModeloAvionEntidad:
     def __init__(self):
         self.db = Database()
 
-    def insertar(self, codigo, nombre, ciudad, pais):
+    def insertar(self, nombre, capacidad):
         try:
             conn = self.db.connect()
             cur = conn.cursor()
             cur.execute("""
-                INSERT INTO Aeropuerto (codigo, nombre, ciudad, pais)
-                VALUES (?, ?, ?, ?)
-            """, (codigo, nombre, ciudad, pais))
+                INSERT INTO Modelo_Avion (nombre_modelo, capacidad)
+                VALUES (?, ?)
+            """, (nombre, capacidad))
             conn.commit()
             conn.close()
             return True
         except Exception as e:
             return str(e)
 
-    def actualizar(self, codigo, nombre, ciudad, pais):
+    def actualizar(self, id_modelo, nombre, capacidad):
         try:
             conn = self.db.connect()
             cur = conn.cursor()
             cur.execute("""
-                UPDATE Aeropuerto
-                SET nombre = ?, ciudad = ?, pais = ?
-                WHERE codigo = ?
-            """, (nombre, ciudad, pais, codigo))
+                UPDATE Modelo_Avion
+                SET nombre_modelo = ?, capacidad = ?
+                WHERE id_modelo = ?
+            """, (nombre, capacidad, id_modelo))
             conn.commit()
             conn.close()
             return True
         except Exception as e:
             return str(e)
 
-    def eliminar(self, codigo):
+    def eliminar(self, id_modelo):
         try:
             conn = self.db.connect()
             cur = conn.cursor()
-
-            # Aquí en el futuro se validarán dependencias (FK).
-            cur.execute("DELETE FROM Aeropuerto WHERE codigo = ?", (codigo,))
+            cur.execute("DELETE FROM Modelo_Avion WHERE id_modelo = ?", (id_modelo,))
             conn.commit()
             conn.close()
             return True
         except Exception as e:
             return str(e)
 
-    def obtener(self, codigo):
+    def obtener(self, id_modelo):
         conn = self.db.connect()
         cur = conn.cursor()
-        cur.execute("SELECT * FROM Aeropuerto WHERE codigo = ?", (codigo,))
+        cur.execute("SELECT * FROM Modelo_Avion WHERE id_modelo = ?", (id_modelo,))
         data = cur.fetchone()
         conn.close()
         return data
@@ -57,7 +55,7 @@ class Aeropuerto:
     def listar(self):
         conn = self.db.connect()
         cur = conn.cursor()
-        cur.execute("SELECT * FROM Aeropuerto")
+        cur.execute("SELECT * FROM Modelo_Avion")
         data = cur.fetchall()
         conn.close()
         return data

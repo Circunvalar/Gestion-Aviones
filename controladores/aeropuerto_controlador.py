@@ -1,8 +1,8 @@
-from models.aeropuerto import Aeropuerto
+from modelo.aeropuerto import AeropuertoEntidad
 
 class CtrlAeropuerto:
     def __init__(self):
-        self.model = Aeropuerto()
+        self.model = AeropuertoEntidad()
 
     def agregar(self, codigo, nombre, ciudad, pais):
         # Validar unicidad
