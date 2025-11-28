@@ -29,3 +29,18 @@ class VueloRealizadoEntidad:
         rows = cur.fetchall()
         conn.close()
         return rows
+    
+    def obtener(self, id_vuelo_real):
+        try:
+            conn = self.db.connect()
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT id_vuelo_real, num_vuelo, fecha, plazas_vacias, id_modelo, serial
+                FROM Vuelo_Realizado
+                WHERE id_vuelo_real = ?
+            """, (id_vuelo_real,))
+            row = cur.fetchone()
+            conn.close()
+            return row
+        except:
+            return None

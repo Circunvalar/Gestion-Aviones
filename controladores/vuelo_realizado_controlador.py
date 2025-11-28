@@ -37,3 +37,10 @@ class CtrlVueloRealizado:
 
     def listar(self):
         return self.ent.listar()
+    
+    def obtener(self, id_vuelo_real):
+        vuelo = self.ent.obtener(id_vuelo_real)
+        if not vuelo:
+            return None
+        return vuelo
+
