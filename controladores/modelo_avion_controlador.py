@@ -2,32 +2,59 @@ from modelo.modelo_avion import ModeloAvionEntidad
 
 class CtrlModeloAvion:
     def __init__(self):
-        self.model = ModeloAvionEntidad()
+        self.ent = ModeloAvionEntidad()
 
-    def agregar(self, nombre, capacidad):
-        if not nombre:
-            return "Error: el nombre no puede estar vacío."
+    # ---------------------------------------------------------
+    # AGREGAR
+    # ---------------------------------------------------------
+    def agregar(self, id_modelo, nombre_modelo, capacidad):
+        # Validaciones
+        if self.ent.obtener(id_modelo):
+            return "Error: El ID ya existe."
 
-        resultado = self.model.insertar(nombre, capacidad)
-        return "Modelo registrado." if resultado is True else f"Error: {resultado}"
+        if capacidad <= 0:
+            return "Error: Capacidad inválida."
 
-    def modificar(self, id_modelo, nombre, capacidad):
-        if not self.model.obtener(id_modelo):
-            return "Error: el modelo no existe."
+        # Inserción
+        return self.ent.insertar(id_modelo, nombre_modelo, capacidad)
 
-        resultado = self.model.actualizar(id_modelo, nombre, capacidad)
-        return "Modelo actualizado." if resultado is True else f"Error: {resultado}"
+    # ---------------------------------------------------------
+    # MODIFICAR
+    # ---------------------------------------------------------
+    def modificar(self, id_modelo, nombre_modelo, capacidad):
+        # Validación
+        if not self.ent.obtener(id_modelo):
+            return "Error: Modelo no existe."
 
+        if capacidad <= 0:
+            return "Error: Capacidad inválida."
+
+        # Actualización
+        return self.ent.actualizar(id_modelo, nombre_modelo, capacidad)
+
+    # ---------------------------------------------------------
+    # ELIMINAR
+    # ---------------------------------------------------------
     def eliminar(self, id_modelo):
-        if not self.model.obtener(id_modelo):
-            return "Error: el modelo no existe."
+        # Validación
+        if not self.ent.obtener(id_modelo):
+            return "Error: Modelo no existe."
 
-        resultado = self.model.eliminar(id_modelo)
-        return "Modelo eliminado." if resultado is True else f"Error: {resultado}"
+        # Reglas de negocio
+        if self.ent.en_uso_vuelos(id_modelo):
+            return "Error: modelo usado por vuelos realizados."
 
-    def consultar(self, id_modelo):
-        data = self.model.obtener(id_modelo)
-        return data if data else "No encontrado."
+        if self.ent.en_uso_aeropuertos(id_modelo):
+            return "Error: modelo asignado a aeropuertos operables."
+
+        # Eliminación
+        return self.ent.eliminar(id_modelo)
+
+    # ---------------------------------------------------------
+    # CONSULTAS
+    # ---------------------------------------------------------
+    def obtener(self, id_modelo):
+        return self.ent.obtener(id_modelo)
 
     def listar(self):
-        return self.model.listar()
+        return self.ent.listar()

@@ -7,6 +7,8 @@ from vistas.escala_tecnica_gui import EscalaTecnicaGUI
 from vistas.vuelo_realizado_gui import VueloRealizadoGUI
 from vistas.aeronave_gui import AeronaveGUI
 from vistas.escala_realizada_gui import EscalaRealizadaGUI
+from vistas.cu08_gui import GestionarModelosAvionGUI
+
 
 
 class MainGUI:
@@ -69,6 +71,12 @@ class MainGUI:
         # --------------------------------------------------------------------
         tk.Button(frame, text="CU - 07 – Escalas Realizadas",
                   width=25, command=self.abrir_escalas_realizadas).pack(pady=10)
+        
+         # --------------------------------------------------------------------
+        # CU07 – Escalas Realizadas
+        # --------------------------------------------------------------------
+        tk.Button(frame, text="CU - 08 – Gestion Modelos Avion",
+                  width=25, command=self.abrir_gestion_modelo).pack(pady=10)
 
     # ------------------------------------------------------------------------
     # Apertura de módulos en ventanas independientes
@@ -104,6 +112,10 @@ class MainGUI:
     def abrir_escalas_realizadas(self):
         ventana = tk.Toplevel(self.root)
         EscalaRealizadaGUI(ventana)
+    
+    def abrir_gestion_modelo(self):
+        ventana = tk.Toplevel(self.root)
+        GestionarModelosAvionGUI(ventana)
 
     # ------------------------------------------------------------------------
     def run(self):
