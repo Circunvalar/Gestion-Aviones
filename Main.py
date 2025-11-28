@@ -1,6 +1,7 @@
 import tkinter as tk
 from vistas.aeropuerto_gui import AeropuertoGUI
 from vistas.modelo_avion_gui import ModeloAvionGUI
+from vistas.aeropuerto_modelo_gui import AeropuertoModeloGUI
 
 class MainGUI:
     def __init__(self):
@@ -20,6 +21,9 @@ class MainGUI:
 
         tk.Button(frame, text="CU02 – Modelos de Avión",
                   width=25, command=self.open_modelos).pack(pady=10)
+        
+        tk.Button(frame, text="CU03 – Aeropuertos por Modelo",
+          width=25, command=lambda: AeropuertoModeloGUI().run()).pack(pady=10)
 
     def open_aeropuertos(self):
         AeropuertoGUI().run()
