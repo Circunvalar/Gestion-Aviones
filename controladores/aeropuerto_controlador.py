@@ -5,7 +5,6 @@ class CtrlAeropuerto:
         self.model = AeropuertoEntidad()
 
     def agregar(self, codigo, nombre, ciudad, pais):
-        # Validar unicidad
         if self.model.obtener(codigo):
             return f"Error: el aeropuerto '{codigo}' ya existe."
 
@@ -23,7 +22,6 @@ class CtrlAeropuerto:
         if not self.model.obtener(codigo):
             return f"Error: el aeropuerto '{codigo}' no existe."
 
-        # Aquí se valida dependencias con Programas, Escalas, etc.
         resultado = self.model.eliminar(codigo)
         return "Aeropuerto eliminado." if resultado is True else f"Error: {resultado}"
 
@@ -33,3 +31,6 @@ class CtrlAeropuerto:
 
     def listar(self):
         return self.model.listar()
+
+    def obtener(self, codigo):
+        return self.model.obtener(codigo)
