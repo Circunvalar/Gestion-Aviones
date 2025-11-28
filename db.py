@@ -91,6 +91,7 @@ class Database:
                     fecha TEXT NOT NULL,
                     plazas_vacias INTEGER NOT NULL,
                     id_modelo INTEGER NOT NULL,
+                    serial INTEGER NOT NULL,
                     FOREIGN KEY (num_vuelo) REFERENCES Programa_Vuelo(num_vuelo),
                     FOREIGN KEY (id_modelo) REFERENCES Modelo_Avion(id_modelo)
                 );
@@ -108,6 +109,13 @@ class Database:
                     FOREIGN KEY (id_vuelo_real) REFERENCES Vuelo_Realizado(id_vuelo_real)
                         ON DELETE CASCADE,
                     FOREIGN KEY (aeropuerto_escala) REFERENCES Aeropuerto(codigo)
+                );
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS Aeronave (
+                serial INTEGER PRIMARY KEY AUTOINCREMENT,
+                id_modelo INTEGER NOT NULL,
+                FOREIGN KEY (id_modelo) REFERENCES Modelo_Avion(id_modelo)
                 );
             """)
 
